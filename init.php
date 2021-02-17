@@ -88,9 +88,7 @@ class VF_Search extends Plugin {
 			}
 			</script>";
 
-		print \Controls\hidden_tag("op", "pluginhandler");
-		print \Controls\hidden_tag("method", "save");
-		print \Controls\hidden_tag("plugin", "vf_search");
+		print \Controls\pluginhandler_tags($this, "save");
 
 		print_notice("One line per generated feed. Use the following format for each line: <b>feed title,search query</b>");
 
