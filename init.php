@@ -59,7 +59,7 @@ class VF_Search extends Plugin {
 			"override_vfeed" => "ttrss_feeds.title AS feed_title,"
 		);
 
-		$qfh_ret = Feeds::queryFeedHeadlines($params);
+		$qfh_ret = Feeds::_get_headlines($params);
 		$qfh_ret[1] = "Search results: $search";
 
 		return $qfh_ret;
@@ -70,37 +70,34 @@ class VF_Search extends Plugin {
 
 		$searches = $this->host->get($this, "searches", "");
 
-		print "<div dojoType='dijit.layout.AccordionPane'
-			title=\"<i class='material-icons'>search</i> Show searches as feeds (vf_search)\">";
+		?>
+		<div dojoType='dijit.layout.AccordionPane'
+			title="<i class='material-icons'>search</i> Show searches as feeds (vf_search)">
 
-		print "<form dojoType='dijit.form.Form'>";
+			<form dojoType='dijit.form.Form'>
 
-		print "<script type='dojo/method' event='onSubmit' args='evt'>
-			evt.preventDefault();
-			if (this.validate()) {
-				console.log(dojo.objectToQuery(this.getValues()));
-				new Ajax.Request('backend.php', {
-					parameters: dojo.objectToQuery(this.getValues()),
-					onComplete: function(transport) {
-						Notify.info(transport.responseText);
+				<?= \Controls\pluginhandler_tags($this, "save") ?>
+
+				<script type="dojo/method" event="onSubmit" args="evt">
+					evt.preventDefault();
+					if (this.validate()) {
+						xhrPost("backend.php", this.getValues(), (transport) => {
+							Notify.info(transport.responseText);
+						})
 					}
-				});
-			}
-			</script>";
+				</script>
 
-		print \Controls\pluginhandler_tags($this, "save");
+				<?= format_notice("One line per generated feed. Use the following format for each line: <b>feed title,search query</b>") ?>
 
-		print_notice("One line per generated feed. Use the following format for each line: <b>feed title,search query</b>");
+				<fieldset>
+					<textarea dojoType='dijit.form.SimpleTextarea' style='width : 500px' rows='4' name='searches'><?= $searches ?></textarea>
+				</fieldset>
 
-		print "<fieldset>";
-		print "<textarea dojoType='dijit.form.SimpleTextarea' rows='4' name='searches'>$searches</textarea>";
-		print "</fieldset>";
+				<?= \Controls\submit_tag("Save") ?>
 
-		print \Controls\submit_tag("Save");
-
-		print "</form>";
-
-		print "</div>";
+			</form>
+		</div>
+		<?php
 	}
 
 	function save() {
