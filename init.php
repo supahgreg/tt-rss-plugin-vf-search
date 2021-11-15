@@ -1,7 +1,10 @@
 <?php
-class VF_Search extends Plugin {
+class VF_Search extends Plugin implements IVirtualFeed {
 
+	/** @var PluginHost */
 	private $host;
+
+	/** @var array<int, array<int, int|string>> */
 	private $feeds = [];
 
 	function about() {
@@ -28,15 +31,15 @@ class VF_Search extends Plugin {
 		$host->add_hook($host::HOOK_PREFS_TAB, $this);
 	}
 
-	function get_unread($feed_id) {
+	function get_unread(int $feed_id) : int {
 		return 0;
 	}
 
-	function get_total($feed_id) {
+	function get_total(int $feed_id) : int {
 		return 0;
 	}
 
-	function get_headlines($feed_id, $options) {
+	function get_headlines(int $feed_id, array $options) : array {
 		$search = array_reduce($this->feeds,
 			function ($carry, $feed) use ($feed_id) {
 				if ($feed_id == $feed[0])
@@ -100,7 +103,7 @@ class VF_Search extends Plugin {
 		<?php
 	}
 
-	function save() {
+	function save() : void {
 		$searches = ($_POST["searches"] ?? "");
 
 		$this->host->set($this, "searches", $searches);
