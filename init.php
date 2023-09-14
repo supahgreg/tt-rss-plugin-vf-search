@@ -20,12 +20,14 @@ class VF_Search extends Plugin implements IVirtualFeed {
 		$searches = explode("\n", $this->host->get($this, "searches", ""));
 
 		foreach ($searches as $line) {
-			list ($caption, $query) = explode(",", $line, 2);
+			if (strpos($line, ",") !== FALSE) {
+				list ($caption, $query) = explode(",", $line, 2);
 
-			if ($caption && $query)
-				array_push($this->feeds,
-					[$host->add_feed(-1, $caption, 'search', $this), $query]
-				);
+				if ($caption && $query)
+					array_push($this->feeds,
+						[$host->add_feed(-1, $caption, 'search', $this), $query]
+					);
+			}
 		}
 
 		$host->add_hook($host::HOOK_PREFS_TAB, $this);
